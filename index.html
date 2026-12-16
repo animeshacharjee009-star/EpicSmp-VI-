@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EpicSMP — Season VI | Cozy Minecraft Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #090b0a;
+      --bg-shell: #131615;
+      --bg-card: #191d1b;
+      --border: rgba(255, 255, 255, 0.09);
+      --amber: #f59e0b;
+      --amber-soft: #fbbf24;
+      --emerald: #52a535;
+      --text: #f3f5f4;
+      --muted: #9aa39e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16), transparent 48%), var(--bg-outer);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 10px;
+      overflow-x: hidden;
+    }
+    #winter-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 999;
+    }
+    .shell {
+      max-width: 1140px; width: 100%; margin: 0 auto;
+      background: var(--bg-shell);
+      border: 1.5px solid rgba(245, 158, 11, 0.48);
+      border-radius: 24px;
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.8), 0 0 28px rgba(245, 158, 11, 0.1);
+      overflow: hidden;
+    }
+    /* Navbar */
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+      padding: 14px 18px;
+      background: rgba(15, 18, 17, 0.95);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+    .logo-box {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(145deg, #242a26, #141816);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      display: grid; place-items: center; position: relative;
+      font-family: 'Silkscreen', monospace; font-weight: 700; color: var(--amber-soft);
+    }
+    .santa-cap {
+      position: absolute; top: -12px; left: -8px; width: 26px; height: 22px;
+      transform: rotate(-18deg); pointer-events: none;
+    }
+    .brand-name { font-family: 'Silkscreen', monospace; font-size: 14px; display: block; }
+    .brand-tag { font-size: 10px; color: var(--amber-soft); letter-spacing: 1.2px; font-weight: 700; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      text-decoration: none; color: var(--muted); font-size: 11px; font-weight: 700;
+      padding: 7px 13px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: 0.2s;
+    }
+    .pill:hover, .pill.active { color: #fff; border-color: var(--amber); background: rgba(245, 158, 11, 0.14); }
+    .ip-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 13px; border-radius: 999px;
+      border: 1px solid rgba(82, 165, 53, 0.6);
+      background: rgba(82, 165, 53, 0.18);
+      color: #dcfce7; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+
+    /* Cozy Minecraft Framed Hero */
+    .hero-box { padding: 14px 16px 6px; }
+    .hero-stage {
+      position: relative; border-radius: 18px; overflow: hidden;
+      min-height: 360px; border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 20px;
+    }
+    #mc-scene {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
+    }
+    .hero-shade {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(180deg, rgba(10,13,12,0.28) 0%, rgba(10,13,12,0.22) 45%, rgba(10,13,12,0.92) 100%);
+    }
+    .hero-top {
+      position: relative; z-index: 2;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .badge {
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(13, 16, 15, 0.75); border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--amber-soft); backdrop-filter: blur(6px);
+    }
+    .badge.ice { color: #e0f2fe; border-color: rgba(186, 230, 253, 0.35); }
+    .slide-arrows {
+      position: relative; z-index: 2;
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 24px 0;
+    }
+    .arrow-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(14, 17, 16, 0.65); color: #fff;
+      font-size: 15px; cursor: pointer; backdrop-filter: blur(6px);
+    }
+    .arrow-btn:hover { border-color: var(--amber); color: var(--amber-soft); }
+    .hero-bottom {
+      position: relative; z-index: 2;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+    }
+    .hero-title {
+      font-size: clamp(23px, 4.4vw, 38px); font-weight: 800; line-height: 1.12;
+      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.7);
+    }
+    .hero-title span { color: var(--amber-soft); }
+    .hero-desc {
+      margin-top: 8px; font-size: 13px; color: #dbe2de; max-width: 470px; line-height: 1.5;
+    }
+    .cta-green {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px; border-radius: 999px;
+      background: var(--emerald); color: #061004;
+      font-family: 'Silkscreen', monospace; font-size: 12px; font-weight: 700;
+      text-decoration: none; border: none; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(82, 165, 53, 0.35);
+    }
+    .cta-green:hover { background: #64be44; }
+
+    /* Store Section */
+    .section { padding: 26px 18px; }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .kicker { font-family: 'Silkscreen', monospace; font-size: 11px; color: var(--emerald); margin-bottom: 4px; }
+    .sec-title { font-size: clamp(20px, 3.5vw, 28px); font-weight: 800; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .f-btn {
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .f-btn.active { border-color: var(--amber); color: #fff; background: rgba(245, 158, 11, 0.15); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 14px;
+    }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: 0.2s;
+    }
+    .card:hover { border-color: rgba(245, 158, 11, 0.5); transform: translateY(-3px); }
+    .card-img {
+      height: 125px; border-radius: 12px; margin-bottom: 12px;
+      background: radial-gradient(circle at 50% 30%, rgba(245, 158, 11, 0.18), transparent 70%), #111413;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: grid; place-items: center; overflow: hidden; position: relative;
+    }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; }
+    .card-tag {
+      position: absolute; top: 8px; left: 8px; padding: 3px 9px; border-radius: 999px;
+      background: rgba(12, 15, 14, 0.88); border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--amber-soft); font-size: 10px; font-weight: 700; text-transform: uppercase;
+    }
+    .card-title { font-size: 17px; font-weight: 800; margin-bottom: 5px; }
+    .card-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; white-space: pre-line; }
+    .card-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .price { font-size: 18px; font-weight: 800; color: var(--amber-soft); }
+    .buy {
+      padding: 8px 15px; border-radius: 999px; border: none;
+      background: var(--emerald); color: #061004; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Info & Footer */
+    .info-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px; padding: 0 18px 22px;
+    }
+    .info-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    }
+    .info-card h3 { font-size: 15px; margin-bottom: 6px; }
+    .info-card p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .footer {
+      padding: 16px 18px; border-top: 1px solid var(--border); background: #0f1211;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      font-size: 12px; color: var(--muted);
+    }
+    .f-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-links a, .f-links button {
+      color: var(--muted); text-decoration: none; background: none;
+      border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px; font-size: 11px; cursor: pointer;
+    }
+
+    /* Order Modal & Toast */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      display: none; place-items: center; padding: 16px; z-index: 1000;
+    }
+    .modal.open { display: grid; }
+    .modal-box {
+      width: 100%; max-width: 390px; background: #171b19;
+      border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 20px; padding: 20px;
+    }
+    .inp {
+      width: 100%; padding: 11px; border-radius: 11px; margin: 6px 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15); background: #0e1110; color: #fff; font-size: 14px;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #171c19; border: 1px solid var(--emerald); color: #fff;
+      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: 0.25s; z-index: 1200;
+    }
+    .toast.show { opacity: 1; }
+    @media (max-width: 640px) {
+      .pills { display: none; }
+      .hero-stage { min-height: 310px; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="winter-canvas"></canvas>
+
+  <div class="shell" id="home">
+    <header class="nav">
+      <a href="#home" class="brand">
+        <div class="logo-box">
+          <svg class="santa-cap" viewBox="0 0 64 54" fill="none">
+            <path d="M10 38C12 18 28 6 48 10C43 16 42 24 44 36H10Z" fill="#DC2626"/>
+            <path d="M46 10C52 11 57 16 58 23" stroke="#DC2626" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="58" cy="24" r="5.5" fill="#F8FAFC"/>
+            <rect x="6" y="34" width="42" height="9" rx="4.5" fill="#F8FAFC"/>
+          </svg>
+          E
+        </div>
+        <div>
+          <span class="brand-name">EPICSMP</span>
+          <span class="brand-tag">SEASON VI · WINTER</span>
+        </div>
+      </a>
+
+      <nav class="pills">
+        <a href="#home" class="pill active">HOME</a>
+        <a href="#store" class="pill">STORE</a>
+        <a href="#world" class="pill">WORLD</a>
+        <a href="/admin.html" class="pill">ADMIN</a>
+      </nav>
+
+      <button class="ip-btn" onclick="copyIP()">
+        <span class="dot"></span> play.epicsmp.in
+      </button>
+    </header>
+
+    <!-- Cozy Animated Minecraft Campfire Hero -->
+    <section class="hero-box">
+      <div class="hero-stage">
+        <canvas id="mc-scene"></canvas>
+        <div class="hero-shade"></div>
+
+        <div class="hero-top">
+          <span class="badge">✦ CHAPTER VI · JAVA &amp; BEDROCK</span>
+          <span class="badge ice">❄ DECEMBER COZY EDITION</span>
+        </div>
+
+        <div class="slide-arrows">
+          <button class="arrow-btn" onclick="nextSlide(-1)" aria-label="Previous">‹</button>
+          <button class="arrow-btn" onclick="nextSlide(1)" aria-label="Next">›</button>
+        </div>
+
+        <div class="hero-bottom">
+          <div>
+            <h1 class="hero-title" id="slide-title">Explore your own <span>cozy survival</span> world.</h1>
+            <p class="hero-desc" id="slide-desc">Gather around the campfire, build with friends, and unlock Season VI ranks &amp; crate keys on Java and MCPE.</p>
+          </div>
+          <a href="#store" class="cta-green">EXPLORE STORE &gt;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Store -->
+    <section class="section" id="store">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">✦ OFFICIAL SERVER STORE</div>
+          <h2 class="sec-title">Ranks, Keys &amp; Perks</h2>
+        </div>
+        <div class="filters" id="filters">
+          <button class="f-btn active" onclick="filterItems('ALL', this)">All</button>
+        </div>
+      </div>
+      <div class="grid" id="store-grid">
+        <div class="info-card">Loading store items...</div>
+      </div>
+    </section>
+
+    <!-- World Info -->
+    <section class="info-row" id="world">
+      <div class="info-card">
+        <h3>🔥 Cozy Survival Economy</h3>
+        <p>Balanced player shops, land claims, custom cosmetics, and zero pay-to-win clutter.</p>
+      </div>
+      <div class="info-card">
+        <h3>📱 Java + MCPE Crossplay</h3>
+        <p>Join from PC or Android/iOS using <strong>play.epicsmp.in</strong> in the same shared world.</p>
+      </div>
+      <div class="info-card">
+        <h3>🛡 Staff &amp; Community</h3>
+        <p>Confident conversation skills and basic Minecraft server knowledge? Join Discord to apply or claim ranks.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>© 2026 EPICSMP · SEASON SIX</div>
+      <div class="f-links">
+        <button id="snow-btn" onclick="toggleSnow()">❄ Snow &amp; Ice: ON</button>
+        <a href="#store">Store</a>
+        <a href="/admin.html">Admin</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Order Modal -->
+  <div class="modal" id="modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <h3 id="m-name" style="font-size:18px;">Package</h3>
+      <p id="m-price" style="color:var(--amber-soft);font-weight:700;font-size:13px;margin:4px 0 12px;">₹0</p>
+      <label style="font-size:11px;color:var(--muted);font-weight:700;">MINECRAFT USERNAME</label>
+      <input class="inp" id="m-user" placeholder="e.g. EpicAngshu" />
+      <label style="font-size:11px;color:var(--muted);font-weight:700;">EDITION</label>
+      <select class="inp" id="m-ed">
+        <option>Java Edition</option>
+        <option>Bedrock / MCPE</option>
+      </select>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+        <button class="f-btn" onclick="closeModal()">Cancel</button>
+        <button class="cta-green" onclick="copyOrder()">COPY ORDER &gt;</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const SLIDES = [
+      {
+        title: 'Explore your own <span>cozy survival</span> world.',
+        desc: 'Gather around the campfire, build with friends, and unlock Season VI ranks & crate keys on Java and MCPE.'
+      },
+      {
+        title: 'Season VI <span>Winter Ranks</span> are now live.',
+        desc: 'Grab custom prefixes, extra /sethome slots, particle trails, and winter crate keys from the official store.'
+      },
+      {
+        title: 'Play together on <span>Java &amp; Bedrock</span>.',
+        desc: 'One seamless world with smooth crossplay support — copy play.epicsmp.in and jump right in.'
+      }
+    ];
+    let slideIdx = 0, items = [], activeItem = null;
+
+    function nextSlide(dir) {
+      slideIdx = (slideIdx + dir + SLIDES.length) % SLIDES.length;
+      document.getElementById('slide-title').innerHTML = SLIDES[slideIdx].title;
+      document.getElementById('slide-desc').textContent = SLIDES[slideIdx].desc;
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    function copyIP() {
+      navigator.clipboard?.writeText('play.epicsmp.in');
+      toast('Copied IP: play.epicsmp.in');
+    }
+
+    const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    async function loadStore() {
+      const grid = document.getElementById('store-grid');
+      try {
+        const res = await fetch('/api/products');
+        const data = await res.json();
+        items = Array.isArray(data) ? data : (data.products || []);
+        if (!items.length) {
+          grid.innerHTML = `<div class="info-card" style="grid-column:1/-1"><h3>No Store Items Yet</h3><p>Open <a href="/admin.html" style="color:#fbbf24">/admin.html</a> and add your first rank or crate key — it will appear here instantly.</p></div>`;
+          return;
+        }
+        const cats = [...new Set(items.map(p => (p.category || p.tag || '').trim()).filter(Boolean))];
+        if (cats.length) {
+          document.getElementById('filters').innerHTML =
+            `<button class="f-btn active" onclick="filterItems('ALL', this)">All</button>` +
+            cats.map(c => `<button class="f-btn" onclick="filterItems('${esc(c)}', this)">${esc(c)}</button>`).join('');
+        }
+        renderCards(items);
+      } catch {
+        grid.innerHTML = `<div class="info-card" style="grid-column:1/-1"><h3>Store Loading Issue</h3><p>Please refresh the page in a moment.</p></div>`;
+      }
+    }
+
+    function filterItems(cat, btn) {
+      document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderCards(cat === 'ALL' ? items : items.filter(p => (p.category || p.tag || '').trim() === cat));
+    }
+
+    function renderCards(list) {
+      document.getElementById('store-grid').innerHTML = list.map((p, i) => {
+        const name = p.name || p.title || 'SMP Rank';
+        const raw = String(p.price ?? '99');
+        const price = /^[₹$€]/.test(raw) ? raw : '₹' + raw;
+        const cat = p.category || p.badge || p.tag || 'Season VI';
+        const desc = p.description || p.desc || 'Exclusive Season VI perks & cosmetics.';
+        const img = p.image_url || p.image || '';
+        return `
+          <article class="card">
+            <div>
+              <div class="card-img">
+                <span class="card-tag">${esc(cat)}</span>
+                ${img ? `<img src="${esc(img)}" alt="${esc(name)}" loading="lazy">` : `<span style="font-family:'Silkscreen',monospace;font-size:26px;color:#fbbf24;">✦</span>`}
+              </div>
+              <h3 class="card-title">${esc(name)}</h3>
+              <p class="card-desc">${esc(desc)}</p>
+            </div>
+            <div class="card-foot">
+              <span class="price">${esc(price)}</span>
+              <button class="buy" onclick="openModal(${i})">BUY NOW</button>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function openModal(i) {
+      activeItem = items[i];
+      if (!activeItem) return;
+      const raw = String(activeItem.price ?? '99');
+      document.getElementById('m-name').textContent = activeItem.name || activeItem.title || 'Package';
+      document.getElementById('m-price').textContent = /^[₹$€]/.test(raw) ? raw : '₹' + raw;
+      document.getElementById('modal').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modal').classList.remove('open'); }
+    function copyOrder() {
+      const u = document.getElementById('m-user').value.trim();
+      if (!u) return toast('Enter your Minecraft username');
+      const ed = document.getElementById('m-ed').value;
+      const n = activeItem?.name || activeItem?.title || 'Item';
+      navigator.clipboard?.writeText(`EpicSMP Order | IGN: ${u} (${ed}) | Item: ${n} (${activeItem?.price || ''})`);
+      closeModal();
+      toast('Order copied! Paste in Discord to claim.');
+    }
+
+    /* 1. Cozy Minecraft Sunset & Campfire Scene inside Hero */
+    const sc = document.getElementById('mc-scene');
+    const sctx = sc.getContext('2d');
+    const embers = Array.from({ length: 18 }, () => ({
+      x: Math.random(), y: 0.5 + Math.random() * 0.4,
+      s: 2 + Math.random() * 2.5, sp: 0.002 + Math.random() * 0.003
+    }));
+
+    function drawMinecraftScene() {
+      const w = sc.width = sc.offsetWidth;
+      const h = sc.height = sc.offsetHeight;
+      const sky = sctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#1e293b');
+      sky.addColorStop(0.45, '#7c3f2c');
+      sky.addColorStop(0.78, '#d97706');
+      sky.addColorStop(1, '#141816');
+      sctx.fillStyle = sky;
+      sctx.fillRect(0, 0, w, h);
+
+      // Blocky Minecraft Sun
+      sctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+      sctx.fillRect(w * 0.68, h * 0.16, 46, 46);
+      sctx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+      sctx.fillRect(w * 0.68 - 10, h * 0.16 - 10, 66, 66);
+
+      // Blocky Clouds
+      sctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      sctx.fillRect(w * 0.14, h * 0.14, 95, 16);
+      sctx.fillRect(w * 0.44, h * 0.22, 120, 18);
+
+      // Distant Pixel Mountains
+      sctx.fillStyle = '#1f2421';
+      const peaks = [[0,0.68],[0.18,0.48],[0.36,0.62],[0.55,0.44],[0.76,0.58],[1,0.5],[1,1],[0,1]];
+      sctx.beginPath();
+      peaks.forEach(([px, py], idx) => idx ? sctx.lineTo(w * px, h * py) : sctx.moveTo(w * px, h * py));
+      sctx.fill();
+
+      // Cozy Wooden Minecraft Cabin (Right side)
+      const cx = w * 0.72, cy = h * 0.56;
+      sctx.fillStyle = '#3f2817';
+      sctx.fillRect(cx, cy, 78, 52);
+      sctx.fillStyle = '#29190e';
+      sctx.fillRect(cx - 8, cy - 14, 94, 16);
+      sctx.fillStyle = '#e2e8f0';
+      sctx.fillRect(cx - 8, cy - 17, 94, 5);
+      sctx.fillStyle = '#fbbf24';
+      sctx.fillRect(cx + 16, cy + 16, 18, 18);
+      sctx.fillRect(cx + 46, cy + 16, 16, 18);
+
+      // Spruce Trees (Left)
+      [[0.12, 0.54], [0.22, 0.58]].forEach(([tx, ty]) => {
+        const x = w * tx, y = h * ty;
+        sctx.fillStyle = '#2d1c10'; sctx.fillRect(x + 12, y + 36, 8, 22);
+        sctx.fillStyle = '#143624';
+        sctx.fillRect(x, y + 22, 32, 16);
+        sctx.fillRect(x + 4, y + 10, 24, 14);
+        sctx.fillRect(x + 9, y, 14, 12);
+        sctx.fillStyle = '#e2e8f0'; sctx.fillRect(x + 9, y - 2, 14, 3);
+      });
+
+      // Snow-dusted Ground
+      sctx.fillStyle = '#17211b';
+      sctx.fillRect(0, h * 0.72, w, h * 0.28);
+      sctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+      sctx.fillRect(0, h * 0.72, w, 6);
+
+      // Campfire & Warm Glow
+      const fx = w * 0.42, fy = h * 0.71;
+      const glow = sctx.createRadialGradient(fx + 10, fy, 4, fx + 10, fy, 95);
+      glow.addColorStop(0, 'rgba(251, 146, 60, 0.55)');
+      glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+      sctx.fillStyle = glow;
+      sctx.fillRect(fx - 90, fy - 90, 200, 160);
+
+      sctx.fillStyle = '#452714';
+      sctx.fillRect(fx, fy + 4, 24, 6);
+      sctx.fillStyle = '#f97316';
+      sctx.fillRect(fx + 4, fy - 8, 16, 12);
+      sctx.fillStyle = '#fde047';
+      sctx.fillRect(fx + 8, fy - 4, 8, 8);
+
+      // Floating Campfire Sparks
+      embers.forEach(e => {
+        e.y -= e.sp;
+        if (e.y < 0.25) { e.y = 0.7; e.x = 0.39 + Math.random() * 0.08; }
+        sctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+        sctx.fillRect(w * e.x + Math.sin(e.y * 25) * 6, h * e.y, e.s, e.s);
+      });
+
+      requestAnimationFrame(drawMinecraftScene);
+    }
+
+    /* 2. Real Visible Crystalline Frost + Auto-Cleaning Snowfall */
+    let snowOn = true;
+    const wc = document.getElementById('winter-canvas');
+    const wctx = wc.getContext('2d');
+    let ww = 0, wh = 0, frostAlpha = 0.15, frostDir = 1;
+    const flakes = Array.from({ length: 48 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 1.6 + Math.random() * 2.4,
+      v: 0.6 + Math.random() * 1.1
+    }));
+
+    function resizeW() {
+      ww = wc.width = window.innerWidth;
+      wh = wc.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeW);
+    resizeW();
+
+    function toggleSnow() {
+      snowOn = !snowOn;
+      document.getElementById('snow-btn').textContent = `❄ Snow & Ice: ${snowOn ? 'ON' : 'OFF'}`;
+      if (!snowOn) wctx.clearRect(0, 0, ww, wh);
+    }
+
+    function drawWinter() {
+      if (snowOn) {
+        wctx.clearRect(0, 0, ww, wh);
+
+        frostAlpha += 0.0012 * frostDir;
+        if (frostAlpha >= 0.55) frostDir = -1;
+        if (frostAlpha <= 0.06) frostDir = 1;
+
+        const topFrost = wctx.createLinearGradient(0, 0, 0, 26);
+        topFrost.addColorStop(0, `rgba(219, 244, 255, ${frostAlpha})`);
+        topFrost.addColorStop(1, 'rgba(219, 244, 255, 0)');
+        wctx.fillStyle = topFrost;
+        wctx.fillRect(0, 0, ww, 26);
+
+        const botFrost = wctx.createLinearGradient(0, wh - 32, 0, wh);
+        botFrost.addColorStop(0, 'rgba(219, 244, 255, 0)');
+        botFrost.addColorStop(1, `rgba(219, 244, 255, ${frostAlpha * 1.15})`);
+        wctx.fillStyle = botFrost;
+        wctx.fillRect(0, wh - 32, ww, 32);
+
+        wctx.fillStyle = 'rgba(240, 249, 255, 0.8)';
+        for (const f of flakes) {
+          f.y += f.v;
+          f.x += Math.sin(f.y * 0.02) * 0.4;
+          if (f.y > wh) { f.y = -5; f.x = Math.random() * ww; }
+          if (f.x > ww) f.x = 0;
+          if (f.x < 0) f.x = ww;
+          wctx.beginPath();
+          wctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          wctx.fill();
+        }
+      }
+      requestAnimationFrame(drawWinter);
+    }
+
+    loadStore();
+    drawMinecraftScene();
+    drawWinter();
+  </script>
+</body>
+</html>
