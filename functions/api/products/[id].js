@@ -1,1 +1,0 @@
-export { onRequestPut, onRequestDelete } from "../products.js";
