@@ -38,49 +38,6 @@
       "orderLink": ""
     },
 
-    "coins": {
-      "navLabel": "Coins",
-      "colour": "gold",
-      "title": "Coins",
-      "subtitle": "Top up your in-game balance and spend it in player shops, auctions and cosmetics.",
-      "boardTitle": "Coin packs",
-      "boardText": "Coins are added to your account automatically after payment.",
-      "note": "",
-      "buttonText": "Buy coins",
-      "cards": [
-        {
-          "name": "1,000 coins",
-          "amount": "1K",
-          "image": "assets/coin.png",
-          "price": { "INR": 99, "USD": 0.99 },
-          "colour": "gold",
-          "tagline": "A small top-up for everyday shopping.",
-          "perks": ["1,000 in-game coins", "Added to your balance instantly"],
-          "featured": false,
-          "badge": ""
-        },
-        {
-          "name": "5,000 coins",
-          "amount": "5K",
-          "image": "assets/coin.png",
-          "price": { "INR": 399, "USD": 4.99 },
-          "colour": "#eab308",
-          "tagline": "Most popular pack with bonus coins.",
-          "perks": ["5,000 in-game coins", "+500 bonus coins"],
-          "featured": true,
-          "badge": "Popular"
-        },
-        {
-          "name": "12,000 coins",
-          "amount": "12K",
-          "image": "assets/coin.png",
-          "price": { "INR": 799, "USD": 9.99 },
-          "colour": "orange",
-          "tagline": "Best value for regular players.",
-          "perks": ["12,000 in-game coins", "+2,000 bonus coins"],
-          "featured": false,
-          "badge": "Best value"
-        }
       ]
     },
 
@@ -135,31 +92,30 @@
 
   "ranks": [
     {
-      "name": "VIP",
-      "price": { "INR": 449, "USD": 4.99 },
+      "name": "Danav",
+      "price": { "INR": 99, "USD": 1, },
       "colour": "gold",
       "tagline": "A perfect first step to support the server.",
       "perks": [
         "Coloured name in chat",
         "2 extra /home slots",
-        "/fly in the lobby",
-        "VIP role in Discord"
+        "/fly in the World",
+        "Danav role in Discord"
       ],
       "featured": false,
       "badge": ""
     },
     {
-      "name": "VIP+",
-      "price": { "INR": 749, "USD": 7.99 },
+      "name": "HERO",
+      "price": { "INR": 100, "USD": 1,. },
       "colour": "#a855f7",
       "tagline": "More homes, more commands, more fun.",
       "perks": [
         "Everything in VIP",
-        "5 extra /home slots",
-        "Access to /workbench and /enderchest",
-        "Priority queue when the server is full",
-        "Monthly cosmetic crate"
-      ],
+        "3 extra /home slots",
+        "HERO role in Discord"
+        "Extra new features"'
+        
       "featured": false,
       "badge": ""
     },
