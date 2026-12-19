@@ -93,7 +93,7 @@
   "ranks": [
     {
       "name": "Danav",
-      "price": { "INR": 99, "USD": 1, }
+      "price": { "INR": 99, "USD": 1 }
       "colour": "gold",
       "tagline": "A perfect first step to support the server.",
       "perks": [
@@ -107,7 +107,7 @@
     },
     {
       "name": "HERO",
-      "price": { "INR": 100, "USD": 1,. }
+      "price": { "INR": 100, "USD": 1 }
       "colour": "#a855f7",
       "tagline": "More homes, more commands, more fun.",
       "perks": [
