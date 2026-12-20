@@ -183,13 +183,13 @@
       "badge": ""
     },
     {
-      "name": "VIP",
+      "name": "",
       "price": {
         "INR": 449,
         "USD": 4.99
       },
       "colour": "gold",
-      "tagline": "A perfect first step to support the server.",
+      "tagline": "unavailable right now.",
       "perks": [
         "Coloured name in chat",
         "2 extra /home slots",
@@ -201,14 +201,13 @@
       "category": ""
     },
     {
-      "name": "VIP+",
+      "name": "",
       "price": {
-        "INR": 749,
+        "INR": 799,
         "USD": 7.99
       },
       "colour": "#a855f7",
-      "tagline": "More homes, more commands, more fun.",
-      "perks": [
+      "tagline": "unavailable right now"
         "Everything in VIP",
         "5 extra /home slots",
         "Access to /workbench and /enderchest",
@@ -220,13 +219,13 @@
       "category": ""
     },
     {
-      "name": "MVP",
+      "name": "",
       "price": {
         "INR": 899,
         "USD": 9.99
       },
       "colour": "blue",
-      "tagline": "Stand out everywhere you go.",
+      "tagline": "unavailable right now.",
       "perks": [
         "Everything in VIP+",
         "Exclusive MVP chat prefix",
@@ -239,13 +238,13 @@
       "category": ""
     },
     {
-      "name": "GOD",
+      "name": "",
       "price": {
         "INR": 1799,
         "USD": 19.99
       },
       "colour": "red",
-      "tagline": "The full package for serious players.",
+      "tagline": "unavailable right now.",
       "perks": [
         "Everything in MVP",
         "Unlimited /home slots",
