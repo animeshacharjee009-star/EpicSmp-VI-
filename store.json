@@ -29,6 +29,8 @@
     "_help": "Where 'Buy now' / 'Continue to payment' sends players when the item has no orderLink of its own. Leave it empty to use the Discord link from config.json.",
     "defaultOrderLink": ""
   },
+  "priceLabel": "for 2 months",
+  "_priceLabelHelp": "The small text next to every rank price, e.g. 'for 2 months'. Leave it empty to hide it.",
   "pages": {
     "_help": "One block per store page. 'navLabel' = the tab name in the store menu. 'colour' = the colour of the whole page (a name like gold, purple, blue or a hex value; empty = the site colour from config.json).",
     "ranks": {
@@ -58,7 +60,11 @@
     {
       "id": "rich",
       "title": "Rich Ranks ✦",
-      "subtitle": "High Status • Luxury Tier"
+      "subtitle": "High Status • Luxury Tier",
+      "discount": {
+        "percent": 45,
+        "label": "New Year Special"
+      }
     }
   ],
   "ranks": [
@@ -181,80 +187,7 @@
       "perks": [],
       "featured": false,
       "badge": ""
-    },
-    {
-      "name": "",
-      "price": {
-        "INR": 449,
-        "USD": 4.99
-      },
-      "colour": "gold",
-      "tagline": "unavailable right now.",
-      "perks": [
-        "Coloured name in chat",
-        "2 extra /home slots",
-        "/fly in the lobby",
-        "VIP role in Discord"
-      ],
-      "featured": false,
-      "badge": "",
-      "category": ""
-    },
-    {
-      "name": "",
-      "price": {
-        "INR": 799,
-        "USD": 7.99
-      },
-      "colour": "#a855f7",
-      "tagline": "unavailable right now"
-        "Everything in VIP",
-        "5 extra /home slots",
-        "Access to /workbench and /enderchest",
-        "Priority queue when the server is full",
-        "Monthly cosmetic crate"
-      ],
-      "featured": false,
-      "badge": "",
-      "category": ""
-    },
-    {
-      "name": "",
-      "price": {
-        "INR": 899,
-        "USD": 9.99
-      },
-      "colour": "blue",
-      "tagline": "unavailable right now.",
-      "perks": [
-        "Everything in VIP+",
-        "Exclusive MVP chat prefix",
-        "Custom join message",
-        "Extra claim blocks",
-        "MVP role in Discord"
-      ],
-      "featured": true,
-      "badge": "Best value",
-      "category": ""
-    },
-    {
-      "name": "",
-      "price": {
-        "INR": 1799,
-        "USD": 19.99
-      },
-      "colour": "red",
-      "tagline": "unavailable right now.",
-      "perks": [
-        "Everything in MVP",
-        "Unlimited /home slots",
-        "Cosmetic pet and particle trail",
-        "Early access to new features",
-        "Private support channel in Discord"
-      ],
-      "featured": false,
-      "badge": "Ultimate",
-      "category": ""
     }
-  ]
+  ],
+  "_rankCategoriesHelp": "Each category is a group on the Ranks page. Add \"discount\": {\"percent\": 45, \"label\": \"New Year Special\"} to a category to put every rank in it on sale (the old price is crossed out). To end the sale, delete the \"discount\" block or set percent to 0."
 }

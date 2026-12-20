@@ -166,6 +166,7 @@ body.nav-floating main{padding-top:84px}
 .shop-price{display:flex;align-items:baseline;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .shop-price b{font:400 clamp(1.55rem,3vw,1.95rem)/1 var(--head);color:var(--text);letter-spacing:.01em}
 .shop-price span{color:var(--muted);font:600 .72rem var(--ui);letter-spacing:.08em;text-transform:uppercase}
+.shop-price s.price-was{color:var(--muted);font:500 .95rem var(--ui);text-decoration:line-through;text-decoration-thickness:1px}
 .shop-perks{list-style:none;display:grid;gap:9px;margin:0 0 20px;font-size:.9rem}
 .shop-perks li{display:flex;gap:9px;align-items:flex-start;color:color-mix(in srgb,var(--text) 86%,var(--muted));overflow-wrap:anywhere;min-width:0}
 .shop-perks li::before{content:"✓";flex:none;display:grid;place-items:center;width:17px;height:17px;margin-top:.12em;border-radius:50%;
@@ -302,6 +303,8 @@ body.nav-floating main{padding-top:84px}
 .rank-group-head h3{font-size:clamp(1.15rem,2.4vw,1.5rem);line-height:1.2}
 .rank-group-head p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
 .rank-group-head .browse-count{margin-left:auto;flex:none}
+.rank-group-sale{display:inline-block;margin-left:10px;vertical-align:middle;padding:4px 10px;border-radius:99px;
+  font:700 .64rem var(--ui);letter-spacing:.1em;text-transform:uppercase;color:#1a1200;background:linear-gradient(135deg,#f5c542,#f59e0b)}
 
 /* ---------- coin card: medallion on top ---------- */
 .shop-card--coin{align-items:center;text-align:center;padding:26px 22px 22px;border-radius:26px}
@@ -1473,11 +1476,33 @@ function pageConfig(editor,id){
 }
 
 /* ---------- rank categories: store.json -> rankCategories + each rank's "category" ---------- */
+function applyRankDiscounts(ranks,cats){
+  /* store.json -> rankCategories[].discount puts every rank of that category on sale */
+  const sale={};
+  (Array.isArray(cats)?cats:[]).forEach(c=>{
+    const dd=c&&c.discount, pct=Number(dd&&dd.percent);
+    if(pct>0&&pct<100) sale[String((c&&c.id)||"").toLowerCase()]={percent:pct,label:String((dd&&dd.label)||"")};
+  });
+  return ranks.map(rank=>{
+    const dd=sale[String((rank&&rank.category)||"").toLowerCase()];
+    if(!dd||!rank||rank.price==null||rank.price==="") return rank;
+    const cut=v=>{
+      const n=typeof v==="number"?v:Number(String(v).replace(/[^0-9.\-]/g,""));
+      if(!Number.isFinite(n)) return v;
+      const out=n*(100-dd.percent)/100;
+      return Number.isInteger(n)?Math.round(out):Math.round(out*100)/100;
+    };
+    const price=(typeof rank.price==="object"&&!Array.isArray(rank.price))
+      ? Object.fromEntries(Object.entries(rank.price).map(([k,v])=>[k,cut(v)]))
+      : cut(rank.price);
+    return {...rank,price,originalPrice:rank.price,discountPercent:dd.percent,discountLabel:dd.label,badge:rank.badge||(dd.percent+"% OFF")};
+  });
+}
 function rankSections(editor){
   const ranks=Array.isArray(editor.ranks)?editor.ranks:[];
   const cats=Array.isArray(editor.rankCategories)?editor.rankCategories:[];
   if(!cats.length) return [{id:"all",title:"",subtitle:"",indices:ranks.map((r,i)=>i)}];
-  const sections=cats.map(c=>({id:String((c&&c.id)||"").toLowerCase(),title:(c&&c.title)||"",subtitle:(c&&c.subtitle)||"",indices:[]}));
+  const sections=cats.map(c=>({id:String((c&&c.id)||"").toLowerCase(),title:(c&&c.title)||"",subtitle:(c&&c.subtitle)||"",discount:(c&&c.discount)||null,indices:[]}));
   const loose=[];
   ranks.forEach((rank,i)=>{
     const want=String((rank&&rank.category)||"").toLowerCase();
@@ -1491,7 +1516,11 @@ function buildRankGroupHead(sec,number){
   const head=el("div","rank-group-head");
   head.appendChild(el("span","shop-index",String(number).padStart(2,"0")));
   const text=el("div","rank-group-text");
-  text.appendChild(el("h3",null,sec.title));
+  const title=el("h3",null,sec.title);
+  if(sec.discount&&Number(sec.discount.percent)>0){
+    title.appendChild(el("span","rank-group-sale",(sec.discount.label?sec.discount.label+" \u00b7 ":"")+Number(sec.discount.percent)+"% off"));
+  }
+  text.appendChild(title);
   if(sec.subtitle) text.appendChild(el("p",null,sec.subtitle));
   head.appendChild(text);
   head.appendChild(el("span","browse-count",sec.indices.length+(sec.indices.length===1?" rank":" ranks")));
@@ -1509,11 +1538,19 @@ function buildPerks(items){
   perks.filter(perk=>String(perk||"").trim()!=="").forEach(perk=>list.appendChild(el("li",null,String(perk))));
   return list;
 }
+function rankPriceLabel(){
+  const v=CONTEXT&&CONTEXT.editor&&CONTEXT.editor.priceLabel;
+  return typeof v==="string"?v:"one-time";
+}
 function buildPrice(item,label){
   const price=el("div","shop-price");
   const text=priceFor(item,CONTEXT.state.currency,CONTEXT.currencyCfg);
   if(!text){ price.hidden=true; return price; }
   price.appendChild(el("b",null,text));
+  if(item&&item.originalPrice!==undefined){
+    const was=priceFor({price:item.originalPrice},CONTEXT.state.currency,CONTEXT.currencyCfg);
+    if(was) price.appendChild(el("s","price-was",was));
+  }
   if(label) price.appendChild(el("span",null,label));
   return price;
 }
@@ -1580,7 +1617,7 @@ function buildRankCard(item,index,page,colour,items,shownNumber){
   head.appendChild(el("h3",null,item.name||"Rank"));
   body.appendChild(head);
   if(item.tagline||item.description) body.appendChild(el("p","shop-tag",item.tagline||item.description));
-  body.appendChild(buildPrice(item,"one-time"));
+  body.appendChild(buildPrice(item,rankPriceLabel()));
   if(Array.isArray(item.perks)&&item.perks.some(perk=>String(perk||"").trim())) body.appendChild(buildPerks(item.perks));
   /* Buy now opens this rank's details section automatically */
   body.appendChild(buildBuy(item,page,openDetail,{pageId:"ranks",items:ranks,index}));
@@ -1632,7 +1669,7 @@ function itemTicketText(item,index,page,items,cfg,username){
     "",
     "Minecraft username: "+(username||"-"),
     kind+": "+(item.name||kind),
-    price?("Price: "+price):"",
+    price?("Price: "+price+(rankPriceLabel()?(" ("+rankPriceLabel()+")"):"")+(item.discountPercent?(" - "+item.discountPercent+"% "+(item.discountLabel||"discount")+" applied"):"")):"",
     "Server: "+(cfg.serverName||"")+(cfg.serverIp?" ("+cfg.serverIp+")":""),
     perks?("Includes:\n"+perks):"",
     "",
@@ -1666,7 +1703,7 @@ function buildItemDetail(item,index,page,items,pageId){
   if(badge) info.appendChild(badge);
   info.appendChild(el("h2",null,item.name||"Rank"));
   if(item.tagline||item.description) info.appendChild(el("p","rank-detail-tag",item.tagline||item.description));
-  info.appendChild(buildPrice(item,"one-time"));
+  info.appendChild(buildPrice(item,rankPriceLabel()));
   top.appendChild(info);
   wrap.appendChild(top);
 
@@ -1769,12 +1806,15 @@ function buildBrowseAll(editor,cfg){
   const shown=groups.filter(group=>pageEnabled(editor,group.id)&&group.items.length);
   if(!shown.length){ section.hidden=true; return; }
 
-  /* popular row: the featured item of each section, or the first one */
+  /* popular row: the rank marked "featured": true in store.json (hidden when none is) */
   shown.forEach(group=>{
-    const featured=group.items.findIndex(item=>item&&item.featured);
-    const index=featured>=0?featured:0;
+    const index=group.items.findIndex(item=>item&&item.featured);
+    if(index<0) return;
     popular.appendChild(browseTile(group,group.items[index],index,true));
   });
+  const hasPopular=popular.children.length>0;
+  popular.hidden=!hasPopular;
+  if(popular.previousElementSibling) popular.previousElementSibling.hidden=!hasPopular;
 
   /* every rank as a full store card, grouped by tier */
   const fallback=PALETTE[String((cfg&&cfg.defaultColour)||"").toLowerCase()]||PALETTE.blue;
@@ -2069,8 +2109,9 @@ function mapStore(site,store){
   /* ranks keep using storePage; every other page has its own block in store.json -> pages */
   ed.storePage={...ranksPage,currency:s.currency||{}};
   ed.storePages={ranks:{...ranksPage}};
-  ed.ranks=Array.isArray(s.ranks)?s.ranks:[];
   ed.rankCategories=Array.isArray(s.rankCategories)?s.rankCategories:[];
+  ed.ranks=applyRankDiscounts(Array.isArray(s.ranks)?s.ranks:[],ed.rankCategories);
+  ed.priceLabel=typeof s.priceLabel==="string"?s.priceLabel:"";
   ed.scroll=s.scroll;
   ed.redirect=s.redirect;
   return ed;
